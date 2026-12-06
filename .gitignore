@@ -1,0 +1,6 @@
+# Nunca versionar o banco nem dados sensíveis
+*.db
+*.db.bkp_*
+*.ofx
+__pycache__/
+*.pyc

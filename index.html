@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CICLUJUR/PA — Prestação de Contas · Conta Cora</title>
+<style>
+  :root{
+    --band:#0a9b3e; --green:#0e7d38; --green-d:#0a5a28; --green-s:#3f9c62;
+    --paper:#f3f6f2; --card:#ffffff; --ink:#1c241e; --muted:#5e6a5f;
+    --line:#e2e9e1; --line2:#d2ddd0;
+    --clay:#a4592f; --clay-s:#c4855f;
+    --shadow:0 1px 2px rgba(20,40,24,.05),0 6px 20px rgba(20,40,24,.05);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.5}
+  .serif{font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px 72px}
+  .hero{background:var(--band);color:#fff;margin-bottom:34px;
+    background-image:radial-gradient(120% 140% at 50% -40%,rgba(255,255,255,.10),transparent 60%)}
+  .hero-in{max-width:980px;margin:0 auto;padding:32px 20px}
+  .kicker{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.82);font-weight:600}
+  h1{font-size:28px;line-height:1.14;margin:.3em 0 .2em;font-weight:600}
+  .hero .sub{color:rgba(255,255,255,.9);font-size:14px;max-width:620px}
+  .pos{margin-top:12px;font-size:13px;color:rgba(255,255,255,.82)}
+  .pos b{color:#fff;font-weight:600}
+  h2{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green-d);
+    font-weight:700;margin:44px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+  .kpi .lab{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .kpi .val{font-size:23px;font-weight:600;margin-top:7px}
+  .kpi .note{font-size:12px;color:var(--muted);margin-top:4px}
+  .kpi .val.pos{color:var(--green)} .kpi .val.neg{color:var(--clay)}
+  .kpi.feat{background:var(--green);border-color:var(--green);color:#fff}
+  .kpi.feat .lab,.kpi.feat .note{color:rgba(255,255,255,.85)} .kpi.feat .val{color:#fff}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+  .hint{font-size:12.5px;color:var(--muted);margin:-6px 0 14px}
+  .flow-row{display:flex;align-items:flex-end;gap:7px;height:200px;padding:0 2px}
+  .mbar{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;height:100%;justify-content:flex-end}
+  .mbar .cols{display:flex;align-items:flex-end;gap:3px;height:158px}
+  .mbar .col{width:14px;border-radius:3px 3px 0 0;transition:.18s}
+  .col.e{background:var(--green-s)} .col.s{background:var(--clay-s)}
+  .mbar:hover .col.e,.mbar.active .col.e{background:var(--green)}
+  .mbar:hover .col.s,.mbar.active .col.s{background:var(--clay)}
+  .mbar .mname{font-size:11.5px;color:var(--muted);margin-top:9px;font-weight:600}
+  .mbar.active .mname{color:var(--ink)}
+  .mbar .sfecha{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted);margin-top:18px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .detail{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+  .detail h3{margin:0 0 3px;font-size:17px;font-weight:600}
+  .detail .recon{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .detail .recon b{color:var(--ink)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .grp-tt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+  .grp-tt.e{color:var(--green)} .grp-tt.s{color:var(--clay)}
+  .brow{margin-bottom:11px}
+  .brow .t{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
+  .brow .t .v{font-variant-numeric:tabular-nums;color:var(--muted)}
+  .track{height:7px;background:#eceee8;border-radius:4px;overflow:hidden}
+  .fill{height:100%;border-radius:4px}
+  .fill.e{background:var(--green-s)} .fill.s{background:var(--clay-s)}
+  .brow.clk{cursor:pointer}
+  .brow.clk .t span:first-child{display:inline-flex;align-items:center;gap:6px}
+  .chev{color:var(--clay);font-size:10px;transition:transform .15s;display:inline-block}
+  .brow.open .chev{transform:rotate(90deg)}
+  .items{display:none;margin:9px 0 2px;padding:4px 10px;background:#faf8f4;border:1px solid var(--line);border-radius:8px}
+  .brow.open .items{display:block}
+  .item{display:flex;gap:12px;font-size:12.5px;padding:5px 0;border-top:1px solid var(--line)}
+  .item:first-child{border-top:none}
+  .item .id{flex:none;width:40px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .item .idesc{flex:1}
+  .item .iv{flex:none;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+  .catgrid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+  .mono{font-variant-numeric:tabular-nums}
+  .donutwrap{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+  .dlabels{font-size:14px}
+  .dlabels .li{display:flex;align-items:center;gap:10px;margin:7px 0}
+  .dlabels .li .n{font-weight:600;font-variant-numeric:tabular-nums}
+  .dlabels .li .d{color:var(--muted);font-size:13px}
+  footer{margin-top:50px;padding-top:22px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--muted);line-height:1.6}
+  @media(max-width:720px){
+    .kpis{grid-template-columns:repeat(2,1fr)} .two,.catgrid{grid-template-columns:1fr;gap:22px}
+    h1{font-size:23px} .flow-row{height:180px;gap:4px} .mbar .cols{height:138px} .mbar .col{width:11px}
+    .mbar .sfecha{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="hero"><div class="hero-in">
+  <div class="kicker">Centro de Iluminação Cristã Luz Universal de Juramidã</div>
+  <h1 class="serif">Prestação de Contas — Conta Cora</h1>
+  <div class="sub">Demonstrativo de entradas, saídas e fluxo de caixa da conta operacional do Centro, aberto a todos os associados.</div>
+  <div class="pos">Período: <b>janeiro a novembro de 2026</b> &nbsp;·&nbsp; Posição em <b>06/12/2026</b></div>
+</div></div>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Fluxo de caixa mês a mês</h2>
+  <div class="hint">Toque em um mês para ver o detalhamento de entradas e saídas daquele período.</div>
+  <div class="panel">
+    <div class="flow-row" id="flow"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--green-s)"></i>Entradas</span>
+      <span><i class="dot" style="background:var(--clay-s)"></i>Saídas</span>
+      <span style="margin-left:auto">Altura das barras proporcional ao valor do mês · saldo de fechamento sob cada mês</span>
+    </div>
+    <div class="detail" id="detail"></div>
+  </div>
+
+  <h2>Entradas e saídas por categoria — acumulado do período</h2>
+  <div class="panel"><div class="catgrid">
+    <div><div class="grp-tt e">Entradas</div><div id="catE"></div></div>
+    <div><div class="grp-tt s">Saídas</div><div id="catS"></div></div>
+  </div></div>
+
+  <h2>Associados em dia com a contribuição</h2>
+  <div class="panel"><div class="donutwrap">
+    <div id="donut"></div><div class="dlabels" id="donutlab"></div>
+  </div></div>
+
+  <footer>
+    Demonstrativo gerado a partir dos registros da Tesouraria da CICLUJUR/PA (conta Banco Cora).
+    Os percentuais de adimplência são apresentados de forma agregada, sem identificação individual dos associados.
+    Transferências internas entre contas do próprio Centro não são receita nem despesa e aparecem apenas na reconciliação de saldo de cada mês.
+    <br>Centro de Iluminação Cristã Luz Universal de Juramidã — Pará.
+  </footer>
+</div>
+
+<script>
+const BRL=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const PCT=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
+const MESNOME={1:"Janeiro",2:"Fevereiro",3:"Março",4:"Abril",5:"Maio",6:"Junho",7:"Julho",8:"Agosto",9:"Setembro",10:"Outubro",11:"Novembro",12:"Dezembro"};
+const MESABR={1:"Jan",2:"Fev",3:"Mar",4:"Abr",5:"Mai",6:"Jun",7:"Jul",8:"Ago",9:"Set",10:"Out",11:"Nov",12:"Dez"};
+const DADOS={"1": {"abre": 1801.56, "fecha": 1964.56, "ent": {"Contribuições Mensais": 3035.0, "Doação": 120.0, "Lanches": 30.0}, "sai": {"Internet / Telefone": 190.0, "Energia Elétrica": 729.56, "Salário": 1371.0, "Feitio": 590.0, "Homenagens": 131.44}, "saiItems": {"Internet / Telefone": [{"d": "05/01", "desc": "pago - G North Tecnologia Ltda", "v": 170.0}, {"d": "27/01", "desc": "Internet / telefone", "v": 20.0}], "Energia Elétrica": [{"d": "05/01", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 361.84}, {"d": "30/01", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 367.72}], "Salário": [{"d": "15/01", "desc": "Folha de pagamento", "v": 560.5}, {"d": "30/01", "desc": "Folha de pagamento", "v": 810.5}], "Feitio": [{"d": "17/01", "desc": "Feitio", "v": 160.0}, {"d": "17/01", "desc": "Feitio", "v": 300.0}, {"d": "31/01", "desc": "Feitio", "v": 130.0}], "Homenagens": [{"d": "27/01", "desc": "Homenagem", "v": 131.44}]}}, "2": {"abre": 1964.56, "fecha": 506.34, "ent": {"Contribuições Mensais": 2555.0, "Outros Recebimentos": 50.0}, "sai": {"Internet / Telefone": 180.89, "Salário": 3532.33, "Alimentação": 300.0}, "saiItems": {"Internet / Telefone": [{"d": "13/02", "desc": "Internet / telefone", "v": 180.89}], "Salário": [{"d": "15/02", "desc": "Folha de pagamento", "v": 560.5}, {"d": "27/02", "desc": "Folha de pagamento", "v": 2161.33}, {"d": "27/02", "desc": "Folha de pagamento", "v": 810.5}], "Alimentação": [{"d": "20/02", "desc": "Alimentação", "v": 300.0}]}}, "3": {"abre": 506.34, "fecha": 604.39, "ent": {"Contribuições Mensais": 2720.0, "Lanches": 30.0}, "sai": {"Energia Elétrica": 706.99, "Internet / Telefone": 173.96, "Salário": 1371.0, "Alimentação": 50.0, "Manutenção": 300.0}, "saiItems": {"Energia Elétrica": [{"d": "02/03", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 364.63}, {"d": "31/03", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 342.36}], "Internet / Telefone": [{"d": "06/03", "desc": "G NORTH TECNOLOGIA LTDA", "v": 173.96}], "Salário": [{"d": "15/03", "desc": "Folha de pagamento", "v": 560.5}, {"d": "30/03", "desc": "Folha de pagamento", "v": 810.5}], "Alimentação": [{"d": "24/03", "desc": "Alimentação", "v": 50.0}], "Manutenção": [{"d": "24/03", "desc": "Manutenção", "v": 300.0}]}}, "4": {"abre": 604.39, "fecha": 907.41, "ent": {"Contribuições Mensais": 4120.0, "Lanches": 30.0, "Outros Recebimentos": 10.0}, "sai": {"Manutenção": 1885.5, "Internet / Telefone": 180.21, "Salário": 1371.0, "Energia Elétrica": 390.27}, "saiItems": {"Manutenção": [{"d": "01/04", "desc": "Manutenção", "v": 150.0}, {"d": "01/04", "desc": "Manutenção", "v": 250.0}, {"d": "08/04", "desc": "Manutenção", "v": 150.0}, {"d": "20/04", "desc": "Manutenção", "v": 835.5}, {"d": "24/04", "desc": "Manutenção", "v": 500.0}], "Internet / Telefone": [{"d": "10/04", "desc": "G NORTH TECNOLOGIA LTDA", "v": 180.21}], "Salário": [{"d": "15/04", "desc": "Folha de pagamento", "v": 560.5}, {"d": "29/04", "desc": "Folha de pagamento", "v": 420.0}, {"d": "29/04", "desc": "Folha de pagamento", "v": 390.5}], "Energia Elétrica": [{"d": "29/04", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 390.27}]}}, "5": {"abre": 907.41, "fecha": 1692.45, "ent": {"Contribuições Mensais": 2383.0, "Lanches": 10.0}, "sai": {"Internet / Telefone": 196.96, "Salário": 1371.0}, "saiItems": {"Internet / Telefone": [{"d": "06/05", "desc": "Internet / telefone", "v": 176.96}, {"d": "15/05", "desc": "Internet / telefone", "v": 20.0}], "Salário": [{"d": "15/05", "desc": "Folha de pagamento", "v": 560.5}, {"d": "30/05", "desc": "Folha de pagamento", "v": 810.5}]}}, "6": {"abre": 1692.45, "fecha": 1101.77, "ent": {"Contribuições Mensais": 2865.0, "Outros Recebimentos": 60.0, "Lanches": 10.0}, "sai": {"Energia Elétrica": 812.04, "Internet / Telefone": 179.21, "Homenagens": 671.82, "Evento": 200.0, "Salário": 1371.0}, "saiItems": {"Energia Elétrica": [{"d": "10/06", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 370.19}, {"d": "30/06", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 441.85}], "Internet / Telefone": [{"d": "10/06", "desc": "Internet / telefone", "v": 179.21}], "Homenagens": [{"d": "10/06", "desc": "Homenagem", "v": 671.82}], "Evento": [{"d": "10/06", "desc": "Evento", "v": 200.0}], "Salário": [{"d": "15/06", "desc": "Folha de pagamento", "v": 560.5}, {"d": "30/06", "desc": "Folha de pagamento", "v": 810.5}]}}, "7": {"abre": 1101.77, "fecha": 615.99, "ent": {"Contribuições Mensais": 1800.0}, "sai": {"Internet / Telefone": 170.0, "Ornamentação": 40.0, "Homenagens": 560.19, "Salário": 1371.0, "Energia Elétrica": 54.59}, "saiItems": {"Internet / Telefone": [{"d": "03/07", "desc": "pago - G North Tecnologia Ltda", "v": 170.0}], "Ornamentação": [{"d": "04/07", "desc": "maire silva da silva", "v": 40.0}], "Homenagens": [{"d": "09/07", "desc": "Homenagem", "v": 560.19}], "Salário": [{"d": "15/07", "desc": "Folha de pagamento", "v": 560.5}, {"d": "30/07", "desc": "Folha de pagamento", "v": 810.5}], "Energia Elétrica": [{"d": "30/07", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 54.59}]}}, "8": {"abre": 615.99, "fecha": 635.64, "ent": {"Contribuições Mensais": 2610.0}, "sai": {"Homenagens": 560.19, "Outros Gastos": 135.0, "Salário": 1371.0, "Internet / Telefone": 183.01, "Energia Elétrica": 341.15}, "saiItems": {"Homenagens": [{"d": "10/08", "desc": "Homenagem", "v": 560.19}], "Outros Gastos": [{"d": "13/08", "desc": "067.038.4xx", "v": 100.0}, {"d": "31/08", "desc": "FERREIRA & FERREIRA LTDA", "v": 35.0}], "Salário": [{"d": "15/08", "desc": "Folha de pagamento", "v": 560.5}, {"d": "30/08", "desc": "Folha de pagamento", "v": 810.5}], "Internet / Telefone": [{"d": "15/08", "desc": "G North Tecnologia Ltda", "v": 183.01}], "Energia Elétrica": [{"d": "31/08", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 341.15}]}}, "9": {"abre": 635.64, "fecha": 590.0, "ent": {"Contribuições Mensais": 4565.0}, "sai": {"Equipamentos": 300.0, "Alimentação": 300.0, "Manutenção": 260.0, "Salário": 2161.34, "Homenagens": 560.19, "Internet / Telefone": 180.77, "Outros Gastos": 1636.97}, "saiItems": {"Equipamentos": [{"d": "01/09", "desc": "Equipamento", "v": 300.0}], "Alimentação": [{"d": "03/09", "desc": "Alimentação", "v": 300.0}], "Manutenção": [{"d": "04/09", "desc": "Manutenção", "v": 180.0}, {"d": "11/09", "desc": "Manutenção", "v": 80.0}], "Salário": [{"d": "08/09", "desc": "Folha de pagamento", "v": 2161.34}], "Homenagens": [{"d": "10/09", "desc": "Homenagem", "v": 560.19}], "Internet / Telefone": [{"d": "11/09", "desc": "G North Tecnologia Ltda", "v": 180.77}], "Outros Gastos": [{"d": "23/09", "desc": "Despesa diversa", "v": 70.0}, {"d": "30/09", "desc": "Despesa diversa", "v": 1566.97}]}}, "10": {"abre": 590.0, "fecha": 160.46, "ent": {"Contribuições Mensais": 2320.0, "Estornos / Devoluções": 350.0}, "sai": {"Energia Elétrica": 354.07, "Internet / Telefone": 177.96, "Impostos e Taxas": 650.54, "Salário": 1566.97, "Homenagens": 350.0}, "saiItems": {"Energia Elétrica": [{"d": "01/10", "desc": "pago - Equatorial Para Distribuidora De Energia S.a.", "v": 354.07}], "Internet / Telefone": [{"d": "06/10", "desc": "Internet/Telefone - Pix para", "v": 177.96}], "Impostos e Taxas": [{"d": "20/10", "desc": "FGTS competência 09/2026 - Caixa Econômica Federal", "v": 129.68}, {"d": "20/10", "desc": "DARF INSS/PIS competência 09/2026 - venc 20/10/2026", "v": 520.86}], "Salário": [{"d": "24/10", "desc": "Salário Out/2026 - (1ª parte)", "v": 100.0}, {"d": "30/10", "desc": "Salário Out/2026 - (2ª parte)", "v": 1466.97}], "Homenagens": [{"d": "26/10", "desc": "Coroa de flores - Homenagem para", "v": 350.0}]}}, "11": {"abre": 160.46, "fecha": 631.79, "ent": {"Contribuições Mensais": 4235.0, "Doação": 140.0}, "sai": {"Energia Elétrica": 737.32, "Internet / Telefone": 170.0, "Manutenção": 280.0, "Impostos e Taxas": 650.54, "Equipamentos": 228.67, "Salário": 1837.14}, "saiItems": {"Energia Elétrica": [{"d": "03/11", "desc": "Equatorial Pará (energia 11/2026)", "v": 326.65}, {"d": "30/11", "desc": "Equatorial Para (energia 11/2026)", "v": 410.67}], "Internet / Telefone": [{"d": "05/11", "desc": "G North Tecnologia (internet fibra 11/2026)", "v": 170.0}], "Manutenção": [{"d": "07/11", "desc": "Manutenção de motosserra", "v": 180.0}, {"d": "11/11", "desc": "Manutenção de motosserra", "v": 100.0}], "Impostos e Taxas": [{"d": "19/11", "desc": "DARF INSS/PIS competência 10/2026 (Simples 0385)", "v": 520.86}, {"d": "19/11", "desc": "FGTS competência 10/2026 - Caixa Econômica Federal", "v": 129.68}], "Equipamentos": [{"d": "21/11", "desc": "Reembolso - parcela 01/10 compra de roçadeira Stihl FS120 p/ CICLUJUR", "v": 228.67}], "Salário": [{"d": "28/11", "desc": "Salario Nov/2026 (parcela 1/2)", "v": 100.0}, {"d": "30/11", "desc": "Salario Nov/2026 (parcela 2/2)", "v": 1466.97}, {"d": "30/11", "desc": "Adiantamento de 13o salario", "v": 270.17}]}}};
+const EMDIA={"ativos": 67, "emdia": 50, "comdebito": 17, "competencias": 157, "aberto": 4865.0};
+const SALDO_DATA="30/11/2026";
+
+const MESES=Object.keys(DADOS).map(Number).sort((a,b)=>a-b);
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const entM=m=>sum(DADOS[m].ent), saiM=m=>sum(DADOS[m].sai);
+const totEnt=MESES.reduce((a,m)=>a+entM(m),0);
+const totSai=MESES.reduce((a,m)=>a+saiM(m),0);
+const saldoAtual=DADOS[MESES[MESES.length-1]].fecha;
+const pctEmDia=EMDIA.ativos?EMDIA.emdia/EMDIA.ativos*100:0;
+
+document.getElementById("kpis").innerHTML=[
+ {lab:"Saldo em conta",val:BRL(saldoAtual),cls:"",note:"Posição em "+SALDO_DATA,feat:true},
+ {lab:"Entradas no período",val:BRL(totEnt),cls:"pos",note:MESNOME[MESES[0]]+" a "+MESNOME[MESES[MESES.length-1]]},
+ {lab:"Saídas no período",val:BRL(totSai),cls:"neg",note:MESNOME[MESES[0]]+" a "+MESNOME[MESES[MESES.length-1]]},
+ {lab:"Associados em dia",val:PCT(pctEmDia),cls:"",note:EMDIA.emdia+" de "+EMDIA.ativos+" ativos"}
+].map(k=>`<div class="kpi${k.feat?' feat':''}"><div class="lab">${k.lab}</div><div class="val ${k.cls}">${k.val}</div><div class="note">${k.note}</div></div>`).join("");
+
+const maxFlow=Math.max(...MESES.map(m=>Math.max(entM(m),saiM(m))));
+document.getElementById("flow").innerHTML=MESES.map(m=>{
+ const he=Math.round(entM(m)/maxFlow*156), hs=Math.round(saiM(m)/maxFlow*156);
+ return `<div class="mbar" data-m="${m}"><div class="cols"><div class="col e" style="height:${he}px"></div><div class="col s" style="height:${hs}px"></div></div><div class="mname">${MESABR[m]}</div><div class="sfecha mono">${BRL(DADOS[m].fecha)}</div></div>`;
+}).join("");
+
+function bars(obj,cls){
+ const mx=Math.max(...Object.values(obj),1);
+ return Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+   `<div class="brow"><div class="t"><span>${k}</span><span class="v mono">${BRL(v)}</span></div><div class="track"><div class="fill ${cls}" style="width:${Math.max(3,v/mx*100)}%"></div></div></div>`).join("");
+}
+function barsSai(obj,items){
+ const mx=Math.max(...Object.values(obj),1);
+ return Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{
+   const its=items[k]||[];
+   const det=its.map(it=>`<div class="item"><span class="id">${it.d}</span><span class="idesc">${it.desc}</span><span class="iv">${BRL(it.v)}</span></div>`).join("");
+   return `<div class="brow clk"><div class="t"><span><span class="chev">▸</span>${k}</span><span class="v mono">${BRL(v)}</span></div><div class="track"><div class="fill s" style="width:${Math.max(3,v/mx*100)}%"></div></div><div class="items">${det}</div></div>`;
+ }).join("");
+}
+function showMonth(m){
+ document.querySelectorAll(".mbar").forEach(b=>b.classList.toggle("active",+b.dataset.m===m));
+ const d=DADOS[m], e=entM(m), s=saiM(m), transf=+(d.fecha-d.abre-(e-s)).toFixed(2);
+ document.getElementById("detail").innerHTML=`
+  <h3 class="serif">${MESNOME[m]} de 2026</h3>
+  <div class="recon">Abertura <b class="mono">${BRL(d.abre)}</b> &nbsp;·&nbsp; Entradas <b class="mono" style="color:var(--green)">+${BRL(e)}</b> &nbsp;·&nbsp; Saídas <b class="mono" style="color:var(--clay)">−${BRL(s)}</b>${Math.abs(transf)>=0.01?` &nbsp;·&nbsp; Transferências internas (líq.) <b class="mono">${transf>=0?"+":"−"}${BRL(Math.abs(transf))}</b>`:""} &nbsp;·&nbsp; Fechamento <b class="mono">${BRL(d.fecha)}</b></div>
+  <div class="two"><div><div class="grp-tt e">Entradas — ${BRL(e)}</div>${bars(d.ent,"e")}</div><div><div class="grp-tt s">Saídas — ${BRL(s)} <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);font-size:11px">· toque para detalhar</span></div>${barsSai(d.sai,d.saiItems||{})}</div></div>`;
+}
+document.getElementById("detail").addEventListener("click",ev=>{
+ const row=ev.target.closest(".brow.clk"); if(row) row.classList.toggle("open");
+});
+document.querySelectorAll(".mbar").forEach(b=>b.addEventListener("click",()=>showMonth(+b.dataset.m)));
+showMonth(MESES[MESES.length-1]);
+
+const accE={},accS={};
+MESES.forEach(m=>{for(const[k,v]of Object.entries(DADOS[m].ent))accE[k]=(accE[k]||0)+v;
+                  for(const[k,v]of Object.entries(DADOS[m].sai))accS[k]=(accS[k]||0)+v;});
+document.getElementById("catE").innerHTML=bars(accE,"e");
+document.getElementById("catS").innerHTML=bars(accS,"s");
+
+const R=58,C=2*Math.PI*R,frac=pctEmDia/100;
+document.getElementById("donut").innerHTML=`
+ <svg width="150" height="150" viewBox="0 0 150 150">
+  <circle cx="75" cy="75" r="${R}" fill="none" stroke="#e4ebe2" stroke-width="18"/>
+  <circle cx="75" cy="75" r="${R}" fill="none" stroke="var(--green)" stroke-width="18" stroke-dasharray="${C*frac} ${C}" stroke-linecap="round" transform="rotate(-90 75 75)"/>
+  <text x="75" y="70" text-anchor="middle" font-size="26" font-weight="600" fill="var(--ink)" font-family="Georgia,serif">${PCT(frac*100)}</text>
+  <text x="75" y="90" text-anchor="middle" font-size="11" fill="var(--muted)">em dia</text>
+ </svg>`;
+document.getElementById("donutlab").innerHTML=`
+ <div class="li"><i class="dot" style="background:var(--green)"></i><span class="n">${EMDIA.emdia}</span><span class="d">associados em dia</span></div>
+ <div class="li"><i class="dot" style="background:#e4ebe2"></i><span class="n">${EMDIA.comdebito}</span><span class="d">com competências em aberto</span></div>
+ <div class="li" style="margin-top:14px"><span class="d">Total em aberto: <b class="mono" style="color:var(--ink)">${BRL(EMDIA.aberto)}</b> em ${EMDIA.competencias} competências</span></div>`;
+</script>
+</body>
+</html>
