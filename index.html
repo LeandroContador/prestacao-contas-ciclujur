@@ -261,5 +261,153 @@ document.getElementById("donutlab").innerHTML=`
  <div class="li"><i class="dot" style="background:#dfe3e9"></i><span class="n">${EMDIA.comdebito}</span><span class="d">com competências em aberto</span></div>
  <div class="li" style="margin-top:14px"><span class="d">Total em aberto: <b class="mono" style="color:var(--ink)">${BRL(EMDIA.aberto)}</b> em ${EMDIA.competencias} competências</span></div>`;
 </script>
+
+<style>
+  #ptBtn{position:fixed;right:18px;bottom:18px;z-index:40;background:var(--band);color:#fff;
+    border:none;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;
+    box-shadow:0 4px 16px rgba(20,30,50,.25);display:flex;gap:8px;align-items:center}
+  #ptBtn:hover{background:var(--brand-d)}
+  #ptOv{position:fixed;inset:0;z-index:50;background:rgba(15,22,36,.55);display:none;
+    align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}
+  #ptOv.on{display:flex}
+  .pt-card{background:var(--card);border-radius:14px;max-width:560px;width:100%;margin-top:30px;
+    box-shadow:0 10px 40px rgba(20,30,50,.3);overflow:hidden}
+  .pt-head{background:var(--band);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+  .pt-head b{font-size:15px;font-weight:600}
+  .pt-x{background:none;border:none;color:rgba(255,255,255,.8);font-size:22px;cursor:pointer;line-height:1}
+  .pt-body{padding:20px}
+  .pt-body label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:12px 0 5px}
+  .pt-body input{width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;font-size:15px}
+  .pt-body button.go{margin-top:18px;width:100%;background:var(--green);color:#fff;border:none;border-radius:8px;
+    padding:12px;font-size:15px;font-weight:600;cursor:pointer}
+  .pt-body button.go:disabled{opacity:.6;cursor:default}
+  .pt-msg{margin-top:12px;font-size:13.5px;padding:10px 12px;border-radius:8px;display:none}
+  .pt-msg.err{display:block;background:#fdecea;color:#9b2c22;border:1px solid #f3c1bb}
+  .pt-msg.ok{display:block;background:#e9f5ee;color:#1f7a4d;border:1px solid #bfe2cd}
+  .pt-hint{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .pt-link{background:none;border:none;color:var(--green);font-size:13px;cursor:pointer;text-decoration:underline;padding:0}
+  .pt-greet{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:2px}
+  .pt-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .pt-yr{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--green-d);font-weight:700;
+    margin:16px 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}
+  .pt-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .pt-row .m{flex:1;font-size:14px;color:var(--ink)}
+  .pt-row .v{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pt-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .b-pago{background:#e3f3ea;color:#1f7a4d}
+  .b-pend{background:#fdecea;color:#b0473c}
+  .b-parc{background:#fcf1dd;color:#9a6b12}
+  .b-isen{background:#eef0f3;color:#687180}
+  .pt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;
+    border-top:1px solid var(--line);padding-top:12px}
+</style>
+<button id="ptBtn" onclick="ptOpen()">🔒 Área do Associado</button>
+<div id="ptOv" onclick="if(event.target===this)ptClose()">
+  <div class="pt-card">
+    <div class="pt-head"><b>Portal do Associado · CICLUJUR/PA</b><button class="pt-x" onclick="ptClose()">×</button></div>
+    <div class="pt-body">
+      <div id="ptLogin">
+        <label>Login</label>
+        <input id="ptUser" autocomplete="username" placeholder="nome.sobrenome" autocapitalize="none" spellcheck="false">
+        <label>Senha</label>
+        <input id="ptPass" type="password" autocomplete="current-password" placeholder="sua senha">
+        <button class="go" id="ptGo" onclick="ptLogin()">Entrar</button>
+        <div class="pt-msg" id="ptMsg"></div>
+        <div class="pt-hint"><b>Primeiro acesso:</b> sua senha é os <b>4 últimos dígitos do seu celular</b> cadastrado na tesouraria — e você vai escolher uma nova senha em seguida.<br>Esqueceu a senha? Solicite o <b>reset diretamente à tesouraria</b>.</div>
+      </div>
+      <div id="ptChange" style="display:none">
+        <div class="pt-greet">Defina sua nova senha</div>
+        <div class="pt-sub">Por segurança, troque a senha inicial no primeiro acesso.</div>
+        <label>Nova senha (mín. 6 caracteres)</label>
+        <input id="ptNew1" type="password" autocomplete="new-password">
+        <label>Confirme a nova senha</label>
+        <input id="ptNew2" type="password" autocomplete="new-password">
+        <button class="go" id="ptSave" onclick="ptChange()">Salvar nova senha</button>
+        <div class="pt-msg" id="ptMsg2"></div>
+      </div>
+      <div id="ptHist" style="display:none">
+        <div class="pt-greet" id="ptNome"></div>
+        <div class="pt-sub">Histórico de contribuições (a partir de 2025)</div>
+        <div id="ptList"></div>
+        <div class="pt-foot">
+          <button class="pt-link" onclick="ptGotoChange()">Trocar senha</button>
+          <button class="pt-link" onclick="ptLogout()">Sair</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const PORTAL_API="https://script.google.com/macros/s/AKfycbzgpErYjo2lK4tWRMAa9wSDLJeFK2woD4Cldp9mpEZGRl8Sh2twpS1OEGgNdrt_zSIA/exec";
+let ptSession={login:"",senha:""};
+const ERR={credenciais:"Login ou senha incorretos.",bloqueado:"Muitas tentativas. Aguarde ~15 min ou procure a tesouraria.",
+  sem_pin:"Seu celular ainda nao esta cadastrado. Procure a tesouraria.",senha_curta:"A nova senha precisa de ao menos 6 caracteres.",
+  senha_igual_pin:"Escolha uma senha diferente do PIN inicial.",acao_invalida:"Erro na solicitacao.",erro:"Falha no servidor. Tente de novo.",
+  ocupado:"Servidor ocupado, tente novamente."};
+function ptView(v){["ptLogin","ptChange","ptHist"].forEach(id=>document.getElementById(id).style.display=id===v?"block":"none");}
+function ptOpen(){document.getElementById("ptOv").classList.add("on");ptView("ptLogin");document.getElementById("ptUser").focus();}
+function ptClose(){document.getElementById("ptOv").classList.remove("on");}
+function ptLogout(){ptSession={login:"",senha:""};document.getElementById("ptPass").value="";ptMsg("ptMsg","");ptView("ptLogin");}
+function ptMsg(id,t,cls){const e=document.getElementById(id);e.textContent=t||"";e.className="pt-msg"+(t?" "+(cls||"err"):"");}
+async function ptApi(payload){
+  if(PORTAL_API.indexOf("COLE_A_URL")>=0) throw {__cfg:true};
+  const r=await fetch(PORTAL_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+  return await r.json();
+}
+async function ptLogin(){
+  const u=document.getElementById("ptUser").value.trim(), p=document.getElementById("ptPass").value;
+  if(!u||!p){ptMsg("ptMsg","Preencha login e senha.");return;}
+  const b=document.getElementById("ptGo");b.disabled=true;b.textContent="Entrando...";ptMsg("ptMsg","");
+  try{
+    const res=await ptApi({action:"login",login:u,senha:p});
+    if(!res.ok){ptMsg("ptMsg",ERR[res.error]||"Nao foi possivel entrar.");return;}
+    ptSession={login:u,senha:p};
+    if(res.must_change){document.getElementById("ptNew1").value="";document.getElementById("ptNew2").value="";ptMsg("ptMsg2","");ptView("ptChange");document.getElementById("ptNew1").focus();}
+    else ptShow(res);
+  }catch(e){ptMsg("ptMsg",e&&e.__cfg?"Portal em configuracao. Volte em breve.":"Sem conexao com o servidor.");}
+  finally{b.disabled=false;b.textContent="Entrar";}
+}
+async function ptChange(){
+  const n1=document.getElementById("ptNew1").value, n2=document.getElementById("ptNew2").value;
+  if(n1!==n2){ptMsg("ptMsg2","As senhas nao conferem.");return;}
+  if(n1.length<6){ptMsg("ptMsg2",ERR.senha_curta);return;}
+  const b=document.getElementById("ptSave");b.disabled=true;b.textContent="Salvando...";
+  try{
+    const res=await ptApi({action:"change_password",login:ptSession.login,senha_atual:ptSession.senha,nova_senha:n1});
+    if(!res.ok){ptMsg("ptMsg2",ERR[res.error]||"Nao foi possivel salvar.");return;}
+    ptSession.senha=n1;ptShow(res);
+  }catch(e){ptMsg("ptMsg2","Sem conexao com o servidor.");}
+  finally{b.disabled=false;b.textContent="Salvar nova senha";}
+}
+function ptGotoChange(){document.getElementById("ptNew1").value="";document.getElementById("ptNew2").value="";ptMsg("ptMsg2","");ptView("ptChange");}
+function ptShow(res){
+  document.getElementById("ptNome").textContent="Ola, "+(res.nome||"")+"!";
+  const H=res.historico||[];
+  const byYear={};
+  H.forEach(h=>{(byYear[h.ano]=byYear[h.ano]||[]).push(h);});
+  const BADGE=s=>{s=(s||"").toLowerCase();
+    if(s.indexOf("pago")>=0)return'<span class="pt-badge b-pago">Pago</span>';
+    if(s.indexOf("parc")>=0)return'<span class="pt-badge b-parc">Parcial</span>';
+    if(s.indexOf("isen")>=0)return'<span class="pt-badge b-isen">Isento</span>';
+    return'<span class="pt-badge b-pend">'+(s?s.charAt(0).toUpperCase()+s.slice(1):"Em aberto")+'</span>';};
+  const money=v=>"R$ "+Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+  let html="";
+  Object.keys(byYear).sort().forEach(y=>{
+    html+='<div class="pt-yr">'+y+'</div>';
+    byYear[y].forEach(h=>{
+      const pago=(h.status||"").toLowerCase().indexOf("pago")>=0;
+      const info=pago&&h.data?("pago em "+h.data):money(h.valor);
+      html+='<div class="pt-row"><span class="m">'+h.rotulo+'</span><span class="v">'+info+'</span>'+BADGE(h.status)+'</div>';
+    });
+  });
+  document.getElementById("ptList").innerHTML=html||'<div class="pt-sub">Sem lancamentos no periodo.</div>';
+  ptView("ptHist");
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")ptClose();
+  if(e.key==="Enter"&&document.getElementById("ptOv").classList.contains("on")){
+    if(document.getElementById("ptLogin").style.display!=="none")ptLogin();
+    else if(document.getElementById("ptChange").style.display!=="none")ptChange();}});
+</script>
+
 </body>
 </html>
