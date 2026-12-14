@@ -300,6 +300,13 @@ document.getElementById("donutlab").innerHTML=`
   .b-isen{background:#eef0f3;color:#687180}
   .pt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;
     border-top:1px solid var(--line);padding-top:12px}
+  .pt-filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+  .pt-filters select{padding:7px 10px;border:1px solid var(--line2);border-radius:8px;font-size:13px;background:#fff}
+  .pt-seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+  .pt-seg button{border:none;background:#fff;padding:7px 12px;font-size:13px;cursor:pointer;color:var(--muted);border-left:1px solid var(--line2)}
+  .pt-seg button:first-child{border-left:none}
+  .pt-seg button.on{background:var(--green);color:#fff;font-weight:600}
+  .pt-empty{font-size:13px;color:var(--muted);padding:14px 0}
 </style>
 <button id="ptBtn" onclick="ptOpen()">🔒 Área do Associado</button>
 <div id="ptOv" onclick="if(event.target===this)ptClose()">
@@ -328,6 +335,14 @@ document.getElementById("donutlab").innerHTML=`
       <div id="ptHist" style="display:none">
         <div class="pt-greet" id="ptNome"></div>
         <div class="pt-sub">Histórico de contribuições (a partir de 2025)</div>
+        <div class="pt-filters">
+          <select id="ptFYear" onchange="ptRender()"></select>
+          <div class="pt-seg" id="ptFStatus">
+            <button class="on" data-s="all" onclick="ptSeg(this)">Todos</button>
+            <button data-s="pago" onclick="ptSeg(this)">Pagos</button>
+            <button data-s="aberto" onclick="ptSeg(this)">Em aberto</button>
+          </div>
+        </div>
         <div id="ptList"></div>
         <div class="pt-foot">
           <button class="pt-link" onclick="ptGotoChange()">Trocar senha</button>
@@ -345,7 +360,7 @@ const ERR={credenciais:"Login ou senha incorretos.",bloqueado:"Muitas tentativas
   senha_igual_pin:"Escolha uma senha diferente do PIN inicial.",acao_invalida:"Erro na solicitacao.",erro:"Falha no servidor. Tente de novo.",
   ocupado:"Servidor ocupado, tente novamente."};
 function ptView(v){["ptLogin","ptChange","ptHist"].forEach(id=>document.getElementById(id).style.display=id===v?"block":"none");}
-function ptOpen(){document.getElementById("ptOv").classList.add("on");ptView("ptLogin");document.getElementById("ptUser").focus();}
+function ptOpen(){document.getElementById("ptOv").classList.add("on");ptView("ptLogin");var u=document.getElementById("ptUser");try{if(!u.value)u.value=localStorage.getItem("ptLastLogin")||"";}catch(e){}u.focus();}
 function ptClose(){document.getElementById("ptOv").classList.remove("on");}
 function ptLogout(){ptSession={login:"",senha:""};document.getElementById("ptPass").value="";ptMsg("ptMsg","");ptView("ptLogin");}
 function ptMsg(id,t,cls){const e=document.getElementById(id);e.textContent=t||"";e.className="pt-msg"+(t?" "+(cls||"err"):"");}
@@ -362,6 +377,7 @@ async function ptLogin(){
     const res=await ptApi({action:"login",login:u,senha:p});
     if(!res.ok){ptMsg("ptMsg",ERR[res.error]||"Nao foi possivel entrar.");return;}
     ptSession={login:u,senha:p};
+    try{localStorage.setItem("ptLastLogin",u);}catch(e){}
     if(res.must_change){document.getElementById("ptNew1").value="";document.getElementById("ptNew2").value="";ptMsg("ptMsg2","");ptView("ptChange");document.getElementById("ptNew1").focus();}
     else ptShow(res);
   }catch(e){ptMsg("ptMsg",e&&e.__cfg?"Portal em configuracao. Volte em breve.":"Sem conexao com o servidor.");}
@@ -380,28 +396,46 @@ async function ptChange(){
   finally{b.disabled=false;b.textContent="Salvar nova senha";}
 }
 function ptGotoChange(){document.getElementById("ptNew1").value="";document.getElementById("ptNew2").value="";ptMsg("ptMsg2","");ptView("ptChange");}
+let ptData=[], ptStatus="all";
+const ptIsPago=s=>(s||"").toLowerCase().indexOf("pago")>=0;
+const ptIsIsento=s=>(s||"").toLowerCase().indexOf("isen")>=0;
 function ptShow(res){
   document.getElementById("ptNome").textContent="Ola, "+(res.nome||"")+"!";
-  const H=res.historico||[];
-  const byYear={};
-  H.forEach(h=>{(byYear[h.ano]=byYear[h.ano]||[]).push(h);});
-  const BADGE=s=>{s=(s||"").toLowerCase();
-    if(s.indexOf("pago")>=0)return'<span class="pt-badge b-pago">Pago</span>';
+  ptData=res.historico||[];
+  ptStatus="all";
+  document.querySelectorAll("#ptFStatus button").forEach(b=>b.classList.toggle("on",b.dataset.s==="all"));
+  const anos=[...new Set(ptData.map(h=>String(h.ano)))].sort();
+  const sel=document.getElementById("ptFYear");
+  sel.innerHTML='<option value="">Todos os anos</option>'+anos.map(a=>'<option value="'+a+'">'+a+'</option>').join("");
+  ptRender();
+  ptView("ptHist");
+}
+function ptSeg(btn){document.querySelectorAll("#ptFStatus button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");ptStatus=btn.dataset.s;ptRender();}
+function ptRender(){
+  const BADGE=s=>{if(ptIsPago(s))return'<span class="pt-badge b-pago">Pago</span>';
+    s=(s||"").toLowerCase();
     if(s.indexOf("parc")>=0)return'<span class="pt-badge b-parc">Parcial</span>';
     if(s.indexOf("isen")>=0)return'<span class="pt-badge b-isen">Isento</span>';
     return'<span class="pt-badge b-pend">'+(s?s.charAt(0).toUpperCase()+s.slice(1):"Em aberto")+'</span>';};
   const money=v=>"R$ "+Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const ano=document.getElementById("ptFYear").value;
+  let rows=ptData.filter(h=>{
+    if(ano&&String(h.ano)!==ano)return false;
+    if(ptStatus==="pago")return ptIsPago(h.status);
+    if(ptStatus==="aberto")return !ptIsPago(h.status)&&!ptIsIsento(h.status);
+    return true;
+  });
+  const byYear={};
+  rows.forEach(h=>{(byYear[h.ano]=byYear[h.ano]||[]).push(h);});
   let html="";
   Object.keys(byYear).sort().forEach(y=>{
     html+='<div class="pt-yr">'+y+'</div>';
     byYear[y].forEach(h=>{
-      const pago=(h.status||"").toLowerCase().indexOf("pago")>=0;
-      const info=pago&&h.data?("pago em "+h.data):money(h.valor);
+      const info=ptIsPago(h.status)&&h.data?("pago em "+h.data):money(h.valor);
       html+='<div class="pt-row"><span class="m">'+h.rotulo+'</span><span class="v">'+info+'</span>'+BADGE(h.status)+'</div>';
     });
   });
-  document.getElementById("ptList").innerHTML=html||'<div class="pt-sub">Sem lancamentos no periodo.</div>';
-  ptView("ptHist");
+  document.getElementById("ptList").innerHTML=html||'<div class="pt-empty">Nenhum lançamento com esse filtro.</div>';
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")ptClose();
   if(e.key==="Enter"&&document.getElementById("ptOv").classList.contains("on")){
