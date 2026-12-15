@@ -115,7 +115,7 @@
   <div class="kicker">Centro de Iluminação Cristã Luz Universal de Juramidã</div>
   <h1 class="serif">Prestação de Contas — Conta Cora</h1>
   <div class="sub">Demonstrativo de entradas, saídas e fluxo de caixa da conta operacional do Centro, aberto a todos os associados.</div>
-  <div class="pos">Período: <b>janeiro a dezembro de 2026</b> &nbsp;·&nbsp; Posição em <b>14/12/2026</b></div>
+  <div class="pos">Período: <b>janeiro a dezembro de 2026</b> &nbsp;·&nbsp; Posição em <b>15/12/2026</b></div>
 </div></div>
 
 <div class="wrap">
@@ -307,6 +307,15 @@ document.getElementById("donutlab").innerHTML=`
   .pt-seg button:first-child{border-left:none}
   .pt-seg button.on{background:var(--green);color:#fff;font-weight:600}
   .pt-empty{font-size:13px;color:var(--muted);padding:14px 0}
+  .pt-ok{text-align:center;padding:22px 0;color:var(--green);font-weight:700;font-size:16px;line-height:1.5}
+  .pt-ok span{display:inline-block;color:var(--muted);font-weight:500;font-size:13px}
+  .pt-pix{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f1f7f3;
+    border:1px solid var(--line2);border-radius:8px;padding:8px 10px;margin:2px 0 8px}
+  .pt-pix-l{font-size:12px;color:var(--muted)}
+  .pt-pix code{font-size:13px;font-weight:700;color:var(--ink)}
+  .pt-pix-btn{margin-left:auto;border:none;background:var(--green);color:#fff;border-radius:6px;
+    padding:6px 13px;font-size:12px;font-weight:600;cursor:pointer}
+  .pt-pix-btn.ok{background:#15663b}
 </style>
 <button id="ptBtn" onclick="ptOpen()">🔒 Área do Associado</button>
 <div id="ptOv" onclick="if(event.target===this)ptClose()">
@@ -342,6 +351,11 @@ document.getElementById("donutlab").innerHTML=`
             <button data-s="pago" onclick="ptSeg(this)">Pagos</button>
             <button data-s="aberto" onclick="ptSeg(this)">Em aberto</button>
           </div>
+        </div>
+        <div class="pt-pix">
+          <span class="pt-pix-l">Pagar via Pix (chave e-mail)</span>
+          <code>ciclujurpa@gmail.com</code>
+          <button type="button" class="pt-pix-btn" onclick="ptCopyPix(this)">Copiar</button>
         </div>
         <div id="ptList"></div>
         <div class="pt-foot">
@@ -402,8 +416,8 @@ const ptIsIsento=s=>(s||"").toLowerCase().indexOf("isen")>=0;
 function ptShow(res){
   document.getElementById("ptNome").textContent="Ola, "+(res.nome||"")+"!";
   ptData=res.historico||[];
-  ptStatus="all";
-  document.querySelectorAll("#ptFStatus button").forEach(b=>b.classList.toggle("on",b.dataset.s==="all"));
+  ptStatus="aberto";
+  document.querySelectorAll("#ptFStatus button").forEach(b=>b.classList.toggle("on",b.dataset.s==="aberto"));
   const anos=[...new Set(ptData.map(h=>String(h.ano)))].sort();
   const sel=document.getElementById("ptFYear");
   sel.innerHTML='<option value="">Todos os anos</option>'+anos.map(a=>'<option value="'+a+'">'+a+'</option>').join("");
@@ -411,6 +425,13 @@ function ptShow(res){
   ptView("ptHist");
 }
 function ptSeg(btn){document.querySelectorAll("#ptFStatus button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");ptStatus=btn.dataset.s;ptRender();}
+function ptCopyPix(btn){
+  var k="ciclujurpa@gmail.com";
+  var done=function(){var o=btn.textContent;btn.textContent="Copiado!";btn.classList.add("ok");setTimeout(function(){btn.textContent=o;btn.classList.remove("ok");},1600);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(k).then(done,function(){ptCopyFB(k);done();});}
+  else{ptCopyFB(k);done();}
+}
+function ptCopyFB(t){try{var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();document.execCommand("copy");document.body.removeChild(ta);}catch(e){}}
 function ptRender(){
   const BADGE=s=>{if(ptIsPago(s))return'<span class="pt-badge b-pago">Pago</span>';
     s=(s||"").toLowerCase();
@@ -435,7 +456,10 @@ function ptRender(){
       html+='<div class="pt-row"><span class="m">'+h.rotulo+'</span><span class="v">'+info+'</span>'+BADGE(h.status)+'</div>';
     });
   });
-  document.getElementById("ptList").innerHTML=html||'<div class="pt-empty">Nenhum lançamento com esse filtro.</div>';
+  let vazio;
+  if(ptStatus==="aberto")vazio='<div class="pt-ok">✅ Você está em dia!<br><span>Nenhuma pendência'+(ano?(" em "+ano):"")+'.</span></div>';
+  else vazio='<div class="pt-empty">Nenhum lançamento com esse filtro.</div>';
+  document.getElementById("ptList").innerHTML=html||vazio;
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")ptClose();
   if(e.key==="Enter"&&document.getElementById("ptOv").classList.contains("on")){

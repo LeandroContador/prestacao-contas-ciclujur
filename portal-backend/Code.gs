@@ -22,8 +22,8 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  var lock = LockService.getScriptLock();
-  try { lock.waitLock(20000); } catch (x) { return _json({ ok: false, error: 'ocupado' }); }
+  // Sem trava global: a leitura e o hash (parte lenta) rodam em paralelo entre usuarios.
+  // A escrita no auth_state tem sua propria trava curta (ver _setAuthState).
   try {
     var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (req.action === 'login') return _login(req);
@@ -31,8 +31,6 @@ function doPost(e) {
     return _json({ ok: false, error: 'acao_invalida' });
   } catch (err) {
     return _json({ ok: false, error: 'erro', detail: String(err) });
-  } finally {
-    lock.releaseLock();
   }
 }
 
@@ -125,13 +123,19 @@ function _authState(matricula) {
 }
 
 function _setAuthState(matricula, d) {
-  var sh = _ss().getSheetByName('auth_state');
-  var st = _authState(matricula);
-  var row = [String(matricula), d.salt || '', d.hash || '',
-             d.must_change ? 'TRUE' : 'FALSE', d.failed || 0,
-             d.locked_until || '', new Date().toISOString()];
-  if (st) sh.getRange(st.row, 1, 1, row.length).setValues([row]);
-  else sh.appendRow(row);
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (x) {}
+  try {
+    var sh = _ss().getSheetByName('auth_state');
+    var st = _authState(matricula);
+    var row = [String(matricula), d.salt || '', d.hash || '',
+               d.must_change ? 'TRUE' : 'FALSE', d.failed || 0,
+               d.locked_until || '', new Date().toISOString()];
+    if (st) sh.getRange(st.row, 1, 1, row.length).setValues([row]);
+    else sh.appendRow(row);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function _fail(matricula, st) {
