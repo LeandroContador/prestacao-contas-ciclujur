@@ -288,6 +288,9 @@ document.getElementById("donutlab").innerHTML=`
   .pt-link{background:none;border:none;color:var(--green);font-size:13px;cursor:pointer;text-decoration:underline;padding:0}
   .pt-greet{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:2px}
   .pt-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .pt-note{font-size:12px;line-height:1.5;color:#5b6775;background:#eef4fb;border:1px solid #cfe0f2;
+    border-radius:9px;padding:9px 12px;margin:0 0 14px}
+  .pt-note b{color:#2d3c52}
   .pt-yr{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--green-d);font-weight:700;
     margin:16px 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}
   .pt-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -378,6 +381,7 @@ document.getElementById("donutlab").innerHTML=`
       <div id="ptHist" style="display:none">
         <div class="pt-greet" id="ptNome"></div>
         <div class="pt-sub">Histórico de contribuições (a partir de 2025)</div>
+        <div class="pt-note">ℹ️ As informações são atualizadas <b>uma vez por semana</b> (última atualização: <b>14/12/2026</b>), então um pagamento recente pode levar <b>até 7 dias</b> para aparecer aqui. Se alguma contribuição que você já pagou ainda constar como <b>Em aberto</b>, aguarde a próxima atualização — não é necessário pagar de novo.</div>
         <div id="ptPrize"></div>
         <button id="ptAdmEnter" class="pt-adm-enter" style="display:none" onclick="ptAdmOpen()">🔑 Painel da Tesouraria</button>
         <div class="pt-filters">
