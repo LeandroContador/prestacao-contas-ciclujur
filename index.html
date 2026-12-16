@@ -328,6 +328,28 @@ document.getElementById("donutlab").innerHTML=`
   .pp2 .pp-t{color:#3c4854}
   .pp3{background:linear-gradient(135deg,#fdf1e6,#f6ddc4);border-color:#d9a56e;color:#6e4a22}
   .pp3 .pp-t{color:#8a551f}
+  .pt-adm-enter{width:100%;margin:2px 0 14px;border:1px solid var(--band);background:var(--band);color:#fff;
+    border-radius:9px;padding:11px;font-size:14px;font-weight:700;cursor:pointer}
+  .pt-adm-enter:hover{background:var(--green-d)}
+  .pt-kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:2px 0 12px}
+  .pt-kpi .k{background:#f5f7f9;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .pt-kpi .k.span{grid-column:1 / -1}
+  .pt-kpi .k .l{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .pt-kpi .k .v{font-size:17px;font-weight:800;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+  .pt-kpi .k.warn .v{color:#b0473c}
+  .pt-adm-q{width:100%;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;font-size:14px;margin-bottom:8px}
+  .pt-adm-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .pt-adm-ctl select{padding:7px 10px;border:1px solid var(--line2);border-radius:8px;font-size:13px;background:#fff}
+  .pt-arow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .pt-arow:hover{background:#f7f9fb}
+  .pt-arow .an{flex:1;min-width:0}
+  .pt-arow .an b{font-size:14px;color:var(--ink);font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pt-arow .an span{font-size:11.5px;color:var(--muted)}
+  .pt-arow .av{text-align:right;font-size:12.5px;line-height:1.35;font-variant-numeric:tabular-nums}
+  .pt-arow .av .ab{font-weight:700;color:#b0473c}
+  .pt-arow .av .ok{font-weight:700;color:#1f7a4d}
+  .pt-adm-back{background:none;border:none;color:var(--green);font-size:13px;cursor:pointer;padding:0;margin-bottom:8px}
+  .pt-adm-cnt{font-size:12px;color:var(--muted);margin:2px 0 4px}
 </style>
 <button id="ptBtn" onclick="ptOpen()">🔒 Área do Associado</button>
 <div id="ptOv" onclick="if(event.target===this)ptClose()">
@@ -357,6 +379,7 @@ document.getElementById("donutlab").innerHTML=`
         <div class="pt-greet" id="ptNome"></div>
         <div class="pt-sub">Histórico de contribuições (a partir de 2025)</div>
         <div id="ptPrize"></div>
+        <button id="ptAdmEnter" class="pt-adm-enter" style="display:none" onclick="ptAdmOpen()">🔑 Painel da Tesouraria</button>
         <div class="pt-filters">
           <select id="ptFYear" onchange="ptRender()"></select>
           <div class="pt-seg" id="ptFStatus">
@@ -373,6 +396,30 @@ document.getElementById("donutlab").innerHTML=`
         <div id="ptList"></div>
         <div class="pt-foot">
           <button class="pt-link" onclick="ptGotoChange()">Trocar senha</button>
+          <button class="pt-link" onclick="ptLogout()">Sair</button>
+        </div>
+      </div>
+      <div id="ptAdmin" style="display:none">
+        <div class="pt-greet">Painel da Tesouraria</div>
+        <div class="pt-sub">Gestão de associados · dados privados</div>
+        <div class="pt-kpi" id="ptAdmKpi"></div>
+        <input id="ptAdmQ" class="pt-adm-q" placeholder="Buscar associado por nome…" oninput="ptAdmRender()" autocapitalize="none" spellcheck="false">
+        <div class="pt-adm-ctl">
+          <div class="pt-seg" id="ptAdmFilt">
+            <button class="on" data-f="all" onclick="ptAdmSeg(this)">Todos</button>
+            <button data-f="aberto" onclick="ptAdmSeg(this)">Com pendência</button>
+            <button data-f="dia" onclick="ptAdmSeg(this)">Em dia</button>
+          </div>
+          <select id="ptAdmSort" onchange="ptAdmRender()">
+            <option value="nome">Ordenar: Nome</option>
+            <option value="aberto">Ordenar: Maior em aberto</option>
+            <option value="valor">Ordenar: Maior contribuição</option>
+          </select>
+        </div>
+        <div id="ptAdmList"></div>
+        <div id="ptAdmDet" style="display:none"></div>
+        <div class="pt-foot">
+          <button class="pt-link" onclick="ptAdmBackToMember()">← Minha área</button>
           <button class="pt-link" onclick="ptLogout()">Sair</button>
         </div>
       </div>
@@ -414,10 +461,10 @@ const ERR={credenciais:"Login ou senha incorretos.",bloqueado:"Muitas tentativas
   sem_pin:"Seu celular ainda nao esta cadastrado. Procure a tesouraria.",senha_curta:"A nova senha precisa de ao menos 6 caracteres.",
   senha_igual_pin:"Escolha uma senha diferente do PIN inicial.",acao_invalida:"Erro na solicitacao.",erro:"Falha no servidor. Tente de novo.",
   ocupado:"Servidor ocupado, tente novamente."};
-function ptView(v){["ptLogin","ptChange","ptHist"].forEach(id=>document.getElementById(id).style.display=id===v?"block":"none");}
+function ptView(v){["ptLogin","ptChange","ptHist","ptAdmin"].forEach(id=>document.getElementById(id).style.display=id===v?"block":"none");}
 function ptOpen(){document.getElementById("ptOv").classList.add("on");ptView("ptLogin");var u=document.getElementById("ptUser");try{if(!u.value)u.value=localStorage.getItem("ptLastLogin")||"";}catch(e){}u.focus();}
 function ptClose(){document.getElementById("ptOv").classList.remove("on");}
-function ptLogout(){ptSession={login:"",senha:""};document.getElementById("ptPass").value="";ptMsg("ptMsg","");ptView("ptLogin");}
+function ptLogout(){ptSession={login:"",senha:""};ptGestao={assoc:[],hist:{}};document.getElementById("ptPass").value="";ptMsg("ptMsg","");ptView("ptLogin");}
 function ptMsg(id,t,cls){const e=document.getElementById(id);e.textContent=t||"";e.className="pt-msg"+(t?" "+(cls||"err"):"");}
 async function ptApi(payload){
   if(PORTAL_API.indexOf("COLE_A_URL")>=0) throw {__cfg:true};
@@ -458,6 +505,9 @@ function ptShow(res){
   document.getElementById("ptNome").textContent="Ola, "+(res.nome||"")+"!";
   var pos=ptPos(res.valor);
   document.getElementById("ptPrize").innerHTML=pos?ptPrize(pos):"";
+  var admBtn=document.getElementById("ptAdmEnter");
+  if(res.admin&&res.gestao){ptGestao=res.gestao;admBtn.style.display="block";}
+  else{ptGestao={assoc:[],hist:{}};admBtn.style.display="none";}
   ptData=res.historico||[];
   ptStatus="aberto";
   document.querySelectorAll("#ptFStatus button").forEach(b=>b.classList.toggle("on",b.dataset.s==="aberto"));
@@ -503,6 +553,83 @@ function ptRender(){
   if(ptStatus==="aberto")vazio='<div class="pt-ok">✅ Você está em dia!<br><span>Nenhuma pendência'+(ano?(" em "+ano):"")+'.</span></div>';
   else vazio='<div class="pt-empty">Nenhum lançamento com esse filtro.</div>';
   document.getElementById("ptList").innerHTML=html||vazio;
+}
+/* ---------- Painel da Tesouraria (admin) ---------- */
+let ptGestao={assoc:[],hist:{}}, ptAdmFilt="all";
+const ptMoney=v=>"R$ "+Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ptEsc=s=>String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function ptAdmOpen(){ptView("ptAdmin");ptAdmShowList(true);ptAdmKpis();ptAdmRender();}
+function ptAdmBackToMember(){ptView("ptHist");}
+function ptAdmShowList(on){
+  document.getElementById("ptAdmList").style.display=on?"block":"none";
+  document.getElementById("ptAdmDet").style.display=on?"none":"block";
+  document.getElementById("ptAdmQ").style.display=on?"block":"none";
+  document.querySelector("#ptAdmin .pt-adm-ctl").style.display=on?"flex":"none";
+  document.getElementById("ptAdmKpi").style.display=on?"grid":"none";
+}
+function ptAdmSeg(btn){document.querySelectorAll("#ptAdmFilt button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");ptAdmFilt=btn.dataset.f;ptAdmRender();}
+function ptAdmKpis(){
+  var a=ptGestao.assoc||[];
+  var n=a.length, dia=a.filter(function(x){return x.emdia;}).length, pend=n-dia;
+  var aberto=a.reduce(function(s,x){return s+Number(x.aberto||0);},0);
+  var mensal=a.reduce(function(s,x){return s+Number(x.valor||0);},0);
+  document.getElementById("ptAdmKpi").innerHTML=
+     '<div class="k"><div class="l">Associados</div><div class="v">'+n+'</div></div>'
+    +'<div class="k"><div class="l">Em dia</div><div class="v">'+dia+'</div></div>'
+    +'<div class="k warn"><div class="l">Com pendência</div><div class="v">'+pend+'</div></div>'
+    +'<div class="k warn"><div class="l">Total em aberto</div><div class="v">'+ptMoney(aberto)+'</div></div>'
+    +'<div class="k span"><div class="l">Arrecadação mensal prevista</div><div class="v">'+ptMoney(mensal)+'</div></div>';
+}
+function ptAdmRender(){
+  var q=(document.getElementById("ptAdmQ").value||"").toLowerCase().trim();
+  var sort=document.getElementById("ptAdmSort").value;
+  var list=(ptGestao.assoc||[]).filter(function(x){
+    if(ptAdmFilt==="aberto"&&x.emdia)return false;
+    if(ptAdmFilt==="dia"&&!x.emdia)return false;
+    if(q&&String(x.nome||"").toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+  if(sort==="aberto")list.sort(function(a,b){return (b.aberto-a.aberto)||(a.nome<b.nome?-1:1);});
+  else if(sort==="valor")list.sort(function(a,b){return (b.valor-a.valor)||(a.nome<b.nome?-1:1);});
+  else list.sort(function(a,b){return a.nome<b.nome?-1:(a.nome>b.nome?1:0);});
+  var html='<div class="pt-adm-cnt">'+list.length+' associado(s)</div>';
+  list.forEach(function(x){
+    var sit=x.emdia?'<span class="ok">Em dia</span>'
+      :'<span class="ab">'+ptMoney(x.aberto)+'</span><br><span style="color:var(--muted)">'+x.meses_aberto+' mês(es)</span>';
+    html+='<div class="pt-arow" onclick="ptAdmOpenDet(\''+x.matricula+'\')">'
+      +'<div class="an"><b>'+ptEsc(x.nome)+'</b><span>Matr. '+x.matricula+' · '+ptMoney(x.valor)+'/mês</span></div>'
+      +'<div class="av">'+sit+'</div></div>';
+  });
+  document.getElementById("ptAdmList").innerHTML=html;
+}
+function ptAdmOpenDet(mat){
+  var m=String(mat);
+  var a=(ptGestao.assoc||[]).filter(function(x){return String(x.matricula)===m;})[0]||{};
+  var rows=(ptGestao.hist||{})[m]||[];
+  var byYear={};
+  rows.forEach(function(h){(byYear[h.ano]=byYear[h.ano]||[]).push(h);});
+  var BADGE=function(s){if(ptIsPago(s))return'<span class="pt-badge b-pago">Pago</span>';
+    s=(s||"").toLowerCase();
+    if(s.indexOf("parc")>=0)return'<span class="pt-badge b-parc">Parcial</span>';
+    if(s.indexOf("isen")>=0)return'<span class="pt-badge b-isen">Isento</span>';
+    return'<span class="pt-badge b-pend">Em aberto</span>';};
+  var body="";
+  Object.keys(byYear).sort().forEach(function(y){
+    body+='<div class="pt-yr">'+y+'</div>';
+    byYear[y].forEach(function(h){
+      var info=(ptIsPago(h.status)&&h.data)?("pago em "+h.data):ptMoney(h.valor);
+      body+='<div class="pt-row"><span class="m">'+ptEsc(h.rotulo)+'</span><span class="v">'+info+'</span>'+BADGE(h.status)+'</div>';
+    });
+  });
+  if(!body)body='<div class="pt-empty">Sem lançamentos a partir de 2025.</div>';
+  var sit=a.emdia?'<span style="color:#1f7a4d;font-weight:700">Em dia</span>'
+    :'<span style="color:#b0473c;font-weight:700">'+ptMoney(a.aberto)+' em aberto · '+a.meses_aberto+' mês(es)</span>';
+  document.getElementById("ptAdmDet").innerHTML=
+     '<button class="pt-adm-back" onclick="ptAdmShowList(true)">← Voltar à lista</button>'
+    +'<div class="pt-greet">'+ptEsc(a.nome||"")+'</div>'
+    +'<div class="pt-sub">Matr. '+m+' · '+ptMoney(a.valor)+'/mês · '+sit+'</div>'
+    +body;
+  ptAdmShowList(false);
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")ptClose();
   if(e.key==="Enter"&&document.getElementById("ptOv").classList.contains("on")){

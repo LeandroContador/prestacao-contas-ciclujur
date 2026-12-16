@@ -17,6 +17,11 @@ var ITER = 1000;           // iterações do hash (Apps Script é lento em loop 
 var MAX_FAILED = 5;        // tentativas antes de bloquear
 var LOCK_MIN = 15;         // minutos de bloqueio
 
+// Logins com papel de ADMIN (Tesouraria): autenticam como associado comum, mas
+// no login recebem tambem os dados de TODOS os associados para gestao financeira.
+var ADMINS = { 'leandro.couto': true, 'luzmarina.prado': true };
+function _isAdmin(login) { return ADMINS[_norm(login)] === true; }
+
 function doGet(e) {
   return _json({ ok: true, service: 'portal-ciclujur' });
 }
@@ -55,7 +60,40 @@ function _login(req) {
   if (!ok) { _fail(r.matricula, st); return _json({ ok: false, error: 'credenciais' }); }
   _clear(r.matricula, st);
   if (mustChange) return _json({ ok: true, must_change: true, nome: r.nome });
-  return _json({ ok: true, must_change: false, nome: r.nome, valor: r.valor, historico: _hist(r.matricula) });
+  return _json(_payload(login, r));
+}
+
+// Monta o retorno do login/troca; anexa dados de gestao se for admin.
+function _payload(login, r) {
+  var out = { ok: true, must_change: false, nome: r.nome, valor: r.valor, historico: _hist(r.matricula) };
+  if (_isAdmin(login)) { out.admin = true; out.gestao = _adminData(); }
+  return out;
+}
+
+// Resumo + historico de TODOS os associados do roster (1 leitura da aba historico).
+function _adminData() {
+  var roster = _roster();
+  var byMat = {}, ordem = [];
+  for (var k in roster) {
+    var r = roster[k], m = String(r.matricula);
+    byMat[m] = { matricula: m, nome: r.nome, valor: Number(r.valor || 0), aberto: 0, meses_aberto: 0 };
+  }
+  var v = _ss().getSheetByName('historico').getDataRange().getValues();
+  var hist = {};
+  for (var i = 1; i < v.length; i++) {
+    var m = String(v[i][0]);
+    if (!byMat[m]) continue;
+    (hist[m] = hist[m] || []).push({ ano: v[i][1], mes: v[i][2], rotulo: v[i][3],
+      valor: v[i][4], valor_pago: v[i][5], status: v[i][6], data: v[i][7] });
+    var st = String(v[i][6] || '').toLowerCase();
+    if (st.indexOf('pago') >= 0 || st.indexOf('isen') >= 0) continue;
+    var falta = Number(v[i][4] || 0) - Number(v[i][5] || 0);
+    if (falta > 0) { byMat[m].aberto += falta; byMat[m].meses_aberto += 1; }
+  }
+  var assoc = [];
+  for (var mm in byMat) { var a = byMat[mm]; a.emdia = (a.meses_aberto === 0); assoc.push(a); }
+  assoc.sort(function (x, y) { return x.nome < y.nome ? -1 : (x.nome > y.nome ? 1 : 0); });
+  return { assoc: assoc, hist: hist };
 }
 
 function _change(req) {
@@ -78,7 +116,7 @@ function _change(req) {
 
   var salt = Utilities.getUuid();
   _setAuthState(r.matricula, { salt: salt, hash: _hash(nova, salt), must_change: false, failed: 0, locked_until: '' });
-  return _json({ ok: true, must_change: false, nome: r.nome, valor: r.valor, historico: _hist(r.matricula) });
+  return _json(_payload(login, r));
 }
 
 /* ---------- dados ---------- */
